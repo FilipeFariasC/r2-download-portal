@@ -1,0 +1,115 @@
+# r2-download-portal
+
+Reverse proxy de listagem e download para um bucket **Cloudflare R2 privado**,
+implementado como Cloudflare Worker com binding nativo de R2.
+
+## Funcionalidades
+
+- Lista todos os arquivos e diretórios do bucket a partir do caminho acessado.
+- Diretórios aparecem primeiro, depois arquivos; ambos em ordem alfabética
+  Unicode (`0-9`, `A-Z`, `a-z`).
+- Clique em um arquivo faz o download (`Content-Disposition: attachment`).
+- Clique em um diretório abre a subpágina correspondente (mesmo worker, com o
+  caminho como prefixo).
+- Caminhos inexistentes retornam **404 NOT FOUND**.
+- Breadcrumb no padrão `/abc/123/def` → `Título > abc > 123 > def`, com links
+  para as pastas anteriores e o último item como texto.
+- Respostas de listagem e downloads com cache de **30 minutos**.
+- Título da página configurável via env (`SITE_TITLE`).
+- CSS servido por Workers Static Assets (`public/styles.css`).
+
+## Requisitos
+
+- [mise](https://mise.jdx.dev/) para provisionar as ferramentas do projeto.
+- Conta Cloudflare com R2 habilitado.
+
+## Setup
+
+```bash
+mise install       # instala node e pnpm definidos em .mise.toml
+pnpm install
+```
+
+## Configuração
+
+Edite `wrangler.toml`:
+
+```toml
+name = "r2-download-portal"          # nome do Worker
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "r2-download-portal"   # bucket R2 usado por esta implantação
+
+[vars]
+SITE_TITLE = "R2 Download Portal"    # título/header da página raiz
+BUCKET_NAME = "r2-download-portal"   # nome exibido na interface
+```
+
+### Secrets
+
+Credenciais **não** ficam no código nem no `wrangler.toml`. Use Worker
+secrets:
+
+```bash
+pnpm exec wrangler secret put NOME_DO_SECRET
+```
+
+> A listagem/download via binding nativo de R2 não exige access keys. Use
+> secrets para qualquer credencial adicional (ex.: autenticação de acesso ao
+> portal).
+
+## Desenvolvimento
+
+```bash
+pnpm dev
+```
+
+## Testes
+
+Toda nova feature deve vir com testes (ver `AGENTS.md`).
+
+```bash
+pnpm test
+pnpm typecheck
+```
+
+## Deploy
+
+```bash
+pnpm deploy
+```
+
+## Replicar para outro bucket / implantação
+
+Como o projeto usa binding nativo de R2, cada implantação aponta para um
+bucket via `wrangler.toml`:
+
+1. Clone o repositório.
+2. Altere `name` (nome do Worker) e `bucket_name` (bucket R2) em
+   `wrangler.toml`.
+3. Ajuste `[vars]` (`SITE_TITLE`, `BUCKET_NAME`).
+4. Configure os secrets necessários com `wrangler secret put`.
+5. Rode `pnpm install` e `pnpm deploy`.
+
+## Estrutura
+
+```
+.
+├── .mise.toml          # ferramentas do projeto (node, pnpm)
+├── AGENTS.md           # regras do projeto (testes obrigatórios)
+├── LICENSE             # MPL 2.0
+├── public/
+│   └── styles.css      # Workers Static Assets
+├── src/
+│   ├── index.ts        # handler do Worker
+│   ├── lib.ts          # normalização, ordenação, breadcrumb
+│   └── render.ts       # HTML das páginas
+├── tests/
+│   └── lib.test.ts
+├── wrangler.toml
+└── package.json
+```
+
+## Licença
+
+MPL 2.0 — veja [LICENSE](./LICENSE).
