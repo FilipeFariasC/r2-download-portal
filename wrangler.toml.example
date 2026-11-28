@@ -20,9 +20,22 @@ binding = "BUCKET"
 bucket_name = "r2-bucket-id-xpto"
 
 [vars]
-# Título escrito no cabeçalho da página
-# Title shown in the root page header
-SITE_TITLE = "Portal de Downloads"
-# Nome humanizado do bucket (opcional, usado na interface).
-# Human-readable bucket name (optional, used in the UI).
-BUCKET_NAME = "Exemplo"
+# Título do site (fallback para todos os idiomas)
+# Site title (fallback for all languages)
+SITE_TITLE = "R2 Download Portal"
+# Título em inglês
+# English title
+SITE_TITLE_EN = "R2 Download Portal"
+# Título em pt-BR
+# pt-BR title
+SITE_TITLE_PT = "Portal de Downloads"
+
+# Nome humanizado do bucket (fallback)
+# Human-readable bucket name (fallback)
+BUCKET_NAME = "Example"
+# Nome do bucket em inglês
+# English bucket name
+BUCKET_NAME_EN = "Example"
+# Nome do bucket em pt-BR
+# pt-BR bucket name
+BUCKET_NAME_PT = "Exemplo"

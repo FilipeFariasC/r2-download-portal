@@ -12,7 +12,11 @@ interface Env {
   BUCKET: R2Bucket;
   ASSETS: Fetcher;
   SITE_TITLE?: string;
+  SITE_TITLE_EN?: string;
+  SITE_TITLE_PT?: string;
   BUCKET_NAME?: string;
+  BUCKET_NAME_EN?: string;
+  BUCKET_NAME_PT?: string;
 }
 
 const CACHE_SECONDS = 30 * 60; // 30 minutes
@@ -109,6 +113,15 @@ function downloadResponse(object: R2ObjectBody, key: string): Response {
   return new Response(object.body, { headers });
 }
 
+function localizedName(
+  locale: Locale,
+  english: string | undefined,
+  portuguese: string | undefined,
+  fallback: string | undefined,
+): string | undefined {
+  return locale === "pt-BR" ? (portuguese ?? fallback) : (english ?? fallback);
+}
+
 function htmlResponse(
   html: string,
   status = 200,
@@ -148,7 +161,19 @@ export default {
     }
 
     const key = keyFromPath(normalizedPath);
-    const siteTitle = env.SITE_TITLE || "R2 Download Portal";
+    const siteTitle =
+      localizedName(
+        locale,
+        env.SITE_TITLE_EN,
+        env.SITE_TITLE_PT,
+        env.SITE_TITLE,
+      ) || "R2 Download Portal";
+    const bucketName = localizedName(
+      locale,
+      env.BUCKET_NAME_EN,
+      env.BUCKET_NAME_PT,
+      env.BUCKET_NAME,
+    );
 
     // If the path points to an existing object, serve it as a download.
     if (key !== "") {
@@ -168,7 +193,7 @@ export default {
         renderNotFound({
           siteTitle,
           currentPath: normalizedPath,
-          bucketName: env.BUCKET_NAME,
+          bucketName,
           locale,
           langSuffix,
         }),
@@ -182,7 +207,7 @@ export default {
     return htmlResponse(
       renderListing({
         siteTitle,
-        bucketName: env.BUCKET_NAME,
+        bucketName,
         currentPath: normalizedPath,
         entries,
         locale,

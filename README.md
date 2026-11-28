@@ -75,9 +75,17 @@ binding = "BUCKET"
 bucket_name = "r2-download-portal"   # bucket R2 usado por esta implantação
 
 [vars]
-SITE_TITLE = "R2 Download Portal"    # título/header da página raiz
-BUCKET_NAME = "r2-download-portal"   # nome exibido na interface
+SITE_TITLE = "R2 Download Portal"    # fallback
+SITE_TITLE_EN = "R2 Download Portal" # inglês (padrão)
+SITE_TITLE_PT = "Portal de Downloads" # pt-BR
+
+BUCKET_NAME = "Example"              # fallback
+BUCKET_NAME_EN = "Example"           # inglês (padrão)
+BUCKET_NAME_PT = "Exemplo"           # pt-BR
 ```
+
+Os valores `*_EN`/`*_PT` são usados conforme o idioma resolvido; se ausentes,
+caem para `SITE_TITLE`/`BUCKET_NAME` e, por fim, para o padrão em inglês.
 
 ### Secrets
 

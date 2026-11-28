@@ -54,7 +54,10 @@ function makeBucket(files: Record<string, FakeObject>) {
   };
 }
 
-function makeEnv(files: Record<string, FakeObject>) {
+function makeEnv(
+  files: Record<string, FakeObject>,
+  overrides: Record<string, unknown> = {},
+) {
   return {
     BUCKET: makeBucket(files),
     ASSETS: {
@@ -66,6 +69,7 @@ function makeEnv(files: Record<string, FakeObject>) {
     },
     SITE_TITLE: "Root Title",
     BUCKET_NAME: "my-bucket",
+    ...overrides,
   } as never;
 }
 
@@ -167,6 +171,39 @@ describe("worker", () => {
     expect(response.headers.get("Content-Language")).toBe("pt-BR");
     expect(html).toContain('<html lang="pt-BR">');
     expect(html).toContain("diretório");
+  });
+
+  it("uses localized SITE_TITLE and BUCKET_NAME", async () => {
+    const env = makeEnv(files, {
+      SITE_TITLE_EN: "English Title",
+      SITE_TITLE_PT: "Título PT",
+      BUCKET_NAME_EN: "Bucket EN",
+      BUCKET_NAME_PT: "Bucket PT",
+    });
+
+    const ptResponse = await get("/", env, { "Accept-Language": "pt-BR" });
+    const ptHtml = await ptResponse.text();
+
+    expect(ptHtml).toContain("Título PT");
+    expect(ptHtml).toContain("Bucket PT");
+    expect(ptHtml).not.toContain("English Title");
+
+    const enResponse = await get("/", env, { "Accept-Language": "en" });
+    const enHtml = await enResponse.text();
+
+    expect(enHtml).toContain("English Title");
+    expect(enHtml).toContain("Bucket EN");
+    expect(enHtml).not.toContain("Título PT");
+  });
+
+  it("falls back to base names when localized names are missing", async () => {
+    const response = await get("/", makeEnv(files), {
+      "Accept-Language": "pt-BR",
+    });
+    const html = await response.text();
+
+    expect(html).toContain("Root Title");
+    expect(html).toContain("my-bucket");
   });
 
   it("supports pt-BR via lang query and propagates it in links", async () => {
