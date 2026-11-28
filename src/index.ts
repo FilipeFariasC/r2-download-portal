@@ -13,7 +13,7 @@ import {
 } from "./lib";
 import { renderListing, renderNotFound } from "./render";
 
-type I18NKeys = 'BUCKET_NAME' | 'OG_TITLE' | 'OG_SITE_NAME' | 'SITE_TITLE';
+type I18NKeys = "BUCKET_NAME" | "OG_TITLE" | "OG_SITE_NAME" | "SITE_TITLE";
 type I18NLanguageKeys = `${I18NKeys}_${string}`;
 
 interface Env {
