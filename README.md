@@ -30,6 +30,19 @@ mise install       # instala node e pnpm definidos em .mise.toml
 pnpm install
 ```
 
+### Tarefas do mise
+
+```bash
+mise run install       # pnpm install
+mise run dev           # Worker local (R2 emulado)
+mise run dev:remote    # Worker local usando o R2 remoto
+mise run lint
+mise run format
+mise run test
+mise run typecheck
+mise run deploy
+```
+
 ## Configuração
 
 Edite `wrangler.toml`:
@@ -71,6 +84,17 @@ Toda nova feature deve vir com testes (ver `AGENTS.md`).
 ```bash
 pnpm test
 pnpm typecheck
+```
+
+## Qualidade de código
+
+O projeto usa ESLint (flat config), Prettier e EditorConfig.
+
+```bash
+pnpm lint          # verifica o código
+pnpm lint:fix      # corrige problemas automaticamente
+pnpm format        # formata com Prettier
+pnpm format:check  # verifica formatação
 ```
 
 ## Deploy

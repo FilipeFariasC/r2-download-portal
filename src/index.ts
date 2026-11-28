@@ -114,9 +114,7 @@ function htmlResponse(html: string, status = 200): Response {
     headers: {
       ...HTML_HEADERS,
       "Cache-Control":
-        status === 200
-          ? `public, max-age=${CACHE_SECONDS}`
-          : "no-store",
+        status === 200 ? `public, max-age=${CACHE_SECONDS}` : "no-store",
     },
   });
 }

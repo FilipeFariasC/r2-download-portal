@@ -89,7 +89,9 @@ export function renderListing({
     buildBreadcrumb(currentPath, bucketName || siteTitle),
   );
   const currentName =
-    currentPath === "/" ? siteTitle : currentPath.split("/").pop() ?? siteTitle;
+    currentPath === "/"
+      ? siteTitle
+      : (currentPath.split("/").pop() ?? siteTitle);
 
   const content =
     entries.length === 0
