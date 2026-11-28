@@ -1,0 +1,28 @@
+# ID do worker na sua conta
+# Worker ID in your account
+name = "r2-download-portal"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Assets estáticos (CSS, etc.)
+# Static assets (CSS, etc.)
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Native Cloudflare R2 binding.
+# Vínculo nativo com o R2
+[[r2_buckets]]
+binding = "BUCKET"
+# ID do bucket na sua conta
+# Bucket ID in your account
+bucket_name = "r2-bucket-id-xpto"
+
+[vars]
+# Título escrito no cabeçalho da página
+# Title shown in the root page header
+SITE_TITLE = "Portal de Downloads"
+# Nome humanizado do bucket (opcional, usado na interface).
+# Human-readable bucket name (optional, used in the UI).
+BUCKET_NAME = "Exemplo"
