@@ -129,10 +129,10 @@ mise run ci
 O comando executa, em sequência:
 
 - `ci:test` — `pnpm typecheck && pnpm lint && pnpm test`
-- `sast` — `semgrep scan --config auto`
-- `secret-detection` — `gitleaks detect --source .`
+- `sast` — `opengrep scan --config auto`
+- `secret-detection` — `betterleaks detect --source .`
 
-As ferramentas `semgrep` e `gitleaks` são provisionadas pelo `mise install`.
+As ferramentas `opengrep` e `betterleaks` são provisionadas pelo `mise install`.
 
 ## Deploy
 

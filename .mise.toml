@@ -1,8 +1,8 @@
 [tools]
 node = "26"
 pnpm = "12"
-gitleaks = "latest"
-semgrep = "latest"
+"github:opengrep/opengrep" = "latest"
+betterleaks = "latest"
 
 [tasks.install]
 description = "Install project dependencies"
@@ -38,11 +38,11 @@ run = "pnpm typecheck && pnpm lint && pnpm test"
 
 [tasks.sast]
 description = "Simulate the GitLab SAST stage"
-run = "semgrep scan --config auto --error --exclude node_modules --exclude .wrangler --exclude dist ."
+run = "opengrep scan --config auto --error --exclude node_modules --exclude .wrangler --exclude dist ."
 
 [tasks."secret-detection"]
 description = "Simulate the GitLab Secret Detection stage"
-run = "gitleaks detect --source . --redact --verbose"
+run = "betterleaks detect --source . --redact --verbose"
 
 [tasks.ci]
 description = "Simulate the GitLab CI pipeline locally"
