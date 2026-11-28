@@ -69,8 +69,15 @@ function makeEnv(files: Record<string, FakeObject>) {
   } as never;
 }
 
-function get(path: string, env: ReturnType<typeof makeEnv>) {
-  return worker.fetch(new Request(`https://example.com${path}`), env);
+function get(
+  path: string,
+  env: ReturnType<typeof makeEnv>,
+  headers?: HeadersInit,
+) {
+  return worker.fetch(
+    new Request(`https://example.com${path}`, { headers }),
+    env,
+  );
 }
 
 describe("worker", () => {
@@ -88,8 +95,12 @@ describe("worker", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toContain("max-age=1800");
+    expect(response.headers.get("Content-Language")).toBe("en");
+    expect(response.headers.get("Vary")).toBe("Accept-Language");
     expect(html).toContain("Root Title");
     expect(html).toContain("my-bucket");
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain("directory");
     expect(html).not.toContain('class="bucket-name"');
 
     const dirIndex = html.indexOf('href="/dir"');
@@ -144,6 +155,46 @@ describe("worker", () => {
     expect(html).toContain('href="/abc/123"');
     expect(html).toContain("breadcrumb-current");
     expect(html).toContain("def");
+  });
+
+  it("supports pt-BR via Accept-Language", async () => {
+    const response = await get("/", makeEnv(files), {
+      "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+    });
+    const html = await response.text();
+
+    expect(response.headers.get("Content-Language")).toBe("pt-BR");
+    expect(html).toContain('<html lang="pt-BR">');
+    expect(html).toContain("diretório");
+  });
+
+  it("supports pt-BR via lang query and propagates it in links", async () => {
+    const response = await get("/?lang=pt", makeEnv(files));
+    const html = await response.text();
+
+    expect(response.headers.get("Content-Language")).toBe("pt-BR");
+    expect(html).toContain('<html lang="pt-BR">');
+    expect(html).toContain('href="/dir?lang=pt-BR"');
+  });
+
+  it("lets the lang query override Accept-Language", async () => {
+    const response = await get("/?lang=en", makeEnv(files), {
+      "Accept-Language": "pt-BR",
+    });
+    const html = await response.text();
+
+    expect(response.headers.get("Content-Language")).toBe("en");
+    expect(html).toContain('<html lang="en">');
+  });
+
+  it("localizes the 404 page", async () => {
+    const response = await get("/does-not-exist?lang=pt", makeEnv(files));
+    const html = await response.text();
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Content-Language")).toBe("pt-BR");
+    expect(html).toContain("não existe neste bucket");
+    expect(html).toContain('href="/?lang=pt-BR"');
   });
 
   it("serves the stylesheet from static assets", async () => {

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, resolveLocale, type Locale } from "./i18n";
 import {
   buildBreadcrumb,
   keyFromPath,
@@ -108,11 +109,17 @@ function downloadResponse(object: R2ObjectBody, key: string): Response {
   return new Response(object.body, { headers });
 }
 
-function htmlResponse(html: string, status = 200): Response {
+function htmlResponse(
+  html: string,
+  status = 200,
+  locale: Locale = DEFAULT_LOCALE,
+): Response {
   return new Response(html, {
     status,
     headers: {
       ...HTML_HEADERS,
+      "Content-Language": locale,
+      Vary: "Accept-Language",
       "Cache-Control":
         status === 200 ? `public, max-age=${CACHE_SECONDS}` : "no-store",
     },
@@ -130,6 +137,9 @@ export default {
 
     const url = new URL(request.url);
     const normalizedPath = normalizePath(url.pathname);
+    const locale = resolveLocale(url, request.headers.get("Accept-Language"));
+    const langParam = url.searchParams.get("lang");
+    const langSuffix = langParam ? `?lang=${encodeURIComponent(locale)}` : "";
 
     // Static assets (CSS lives in ./public and is served by Workers Assets).
     if (normalizedPath === "/styles.css") {
@@ -154,8 +164,15 @@ export default {
 
     if (key !== "" && objects.length === 0 && prefixes.length === 0) {
       return htmlResponse(
-        renderNotFound(siteTitle, normalizedPath, env.BUCKET_NAME),
+        renderNotFound({
+          siteTitle,
+          currentPath: normalizedPath,
+          bucketName: env.BUCKET_NAME,
+          locale,
+          langSuffix,
+        }),
         404,
+        locale,
       );
     }
 
@@ -167,7 +184,11 @@ export default {
         bucketName: env.BUCKET_NAME,
         currentPath: normalizedPath,
         entries,
+        locale,
+        langSuffix,
       }),
+      200,
+      locale,
     );
   },
 };

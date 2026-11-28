@@ -1,3 +1,4 @@
+import { getMessages, type Locale, type Messages } from "./i18n";
 import type { BreadcrumbItem, Entry } from "./lib";
 import { buildBreadcrumb } from "./lib";
 
@@ -17,6 +18,10 @@ function encodePath(path: string): string {
     .join("/");
 }
 
+function withLang(path: string, langSuffix: string): string {
+  return `${path}${langSuffix}`;
+}
+
 function formatSize(bytes: number | undefined): string {
   if (bytes === undefined) return "";
   if (bytes < 1024) return `${bytes} B`;
@@ -33,7 +38,11 @@ function formatSize(bytes: number | undefined): string {
   return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unitIndex]}`;
 }
 
-function renderBreadcrumb(items: BreadcrumbItem[]): string {
+function renderBreadcrumb(
+  items: BreadcrumbItem[],
+  messages: Messages,
+  langSuffix: string,
+): string {
   const parts = items.map((item) => {
     const label = escapeHtml(item.label);
 
@@ -41,16 +50,24 @@ function renderBreadcrumb(items: BreadcrumbItem[]): string {
       return `<span class="breadcrumb-current" aria-current="page">${label}</span>`;
     }
 
-    return `<a href="${escapeHtml(encodePath(item.href))}">${label}</a>`;
+    const href = escapeHtml(withLang(encodePath(item.href), langSuffix));
+
+    return `<a href="${href}">${label}</a>`;
   });
 
-  return `<nav class="breadcrumb" aria-label="Breadcrumb">${parts.join(
+  return `<nav class="breadcrumb" aria-label="${escapeHtml(
+    messages.breadcrumbLabel,
+  )}">${parts.join(
     '<span class="breadcrumb-separator" aria-hidden="true">&gt;</span>',
   )}</nav>`;
 }
 
-function renderEntry(entry: Entry): string {
-  const href = escapeHtml(encodePath(`/${entry.key}`));
+function renderEntry(
+  entry: Entry,
+  messages: Messages,
+  langSuffix: string,
+): string {
+  const href = escapeHtml(withLang(encodePath(`/${entry.key}`), langSuffix));
   const name = escapeHtml(entry.name);
 
   if (entry.type === "dir") {
@@ -58,7 +75,7 @@ function renderEntry(entry: Entry): string {
       <a href="${href}" class="entry-link">
         <span class="entry-icon" aria-hidden="true">&#128193;</span>
         <span class="entry-name">${name}</span>
-        <span class="entry-meta">diretório</span>
+        <span class="entry-meta">${escapeHtml(messages.dir)}</span>
       </a>
     </li>`;
   }
@@ -77,6 +94,8 @@ export interface ListingOptions {
   bucketName?: string;
   currentPath: string;
   entries: Entry[];
+  locale: Locale;
+  langSuffix?: string;
 }
 
 export function renderListing({
@@ -84,9 +103,14 @@ export function renderListing({
   bucketName,
   currentPath,
   entries,
+  locale,
+  langSuffix = "",
 }: ListingOptions): string {
+  const messages = getMessages(locale);
   const breadcrumb = renderBreadcrumb(
     buildBreadcrumb(currentPath, bucketName || siteTitle),
+    messages,
+    langSuffix,
   );
   const currentName =
     currentPath === "/"
@@ -95,11 +119,13 @@ export function renderListing({
 
   const content =
     entries.length === 0
-      ? `<p class="empty">Nenhum arquivo ou diretório encontrado.</p>`
-      : `<ul class="entries">${entries.map(renderEntry).join("")}</ul>`;
+      ? `<p class="empty">${escapeHtml(messages.empty)}</p>`
+      : `<ul class="entries">${entries
+          .map((entry) => renderEntry(entry, messages, langSuffix))
+          .join("")}</ul>`;
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="${locale}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -118,21 +144,35 @@ export function renderListing({
 </html>`;
 }
 
-export function renderNotFound(
-  siteTitle: string,
-  currentPath: string,
-  bucketName?: string,
-): string {
+export interface NotFoundOptions {
+  siteTitle: string;
+  currentPath: string;
+  bucketName?: string;
+  locale: Locale;
+  langSuffix?: string;
+}
+
+export function renderNotFound({
+  siteTitle,
+  currentPath,
+  bucketName,
+  locale,
+  langSuffix = "",
+}: NotFoundOptions): string {
+  const messages = getMessages(locale);
   const breadcrumb = renderBreadcrumb(
     buildBreadcrumb(currentPath, bucketName || siteTitle),
+    messages,
+    langSuffix,
   );
+  const rootHref = escapeHtml(withLang("/", langSuffix));
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="${locale}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>404 NOT FOUND · ${escapeHtml(siteTitle)}</title>
+  <title>${escapeHtml(messages.notFoundTitle)} · ${escapeHtml(siteTitle)}</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -142,9 +182,9 @@ export function renderNotFound(
   <main class="content">
     ${breadcrumb}
     <section class="not-found">
-      <h1>404 NOT FOUND</h1>
-      <p>O caminho <code>${escapeHtml(currentPath)}</code> não existe neste bucket.</p>
-      <p><a href="/">Voltar para a raiz</a></p>
+      <h1>${escapeHtml(messages.notFoundTitle)}</h1>
+      <p>${escapeHtml(messages.notFoundMessage(currentPath))}</p>
+      <p><a href="${rootHref}">${escapeHtml(messages.backToRoot)}</a></p>
     </section>
   </main>
 </body>

@@ -16,6 +16,8 @@ implementado como Cloudflare Worker com binding nativo de R2.
   para as pastas anteriores e o último item como texto.
 - Respostas de listagem e downloads com cache de **30 minutos**.
 - Título da página configurável via env (`SITE_TITLE`).
+- Conteúdo em **inglês (padrão)** e **pt-BR**, via `Accept-Language` ou
+  `?lang=pt`/`?lang=en`.
 - CSS servido por Workers Static Assets (`public/styles.css`).
 
 ## Requisitos
@@ -137,11 +139,12 @@ bucket via `wrangler.toml`:
 .
 ├── .mise.toml          # ferramentas do projeto (node, pnpm)
 ├── AGENTS.md           # regras do projeto (testes obrigatórios)
-├── LICENSE             # MPL 2.0
+├── LICENSE             # MIT
 ├── public/
 │   └── styles.css      # Workers Static Assets
 ├── src/
 │   ├── index.ts        # handler do Worker
+│   ├── i18n.ts         # traduções (en, pt-BR)
 │   ├── lib.ts          # normalização, ordenação, breadcrumb
 │   └── render.ts       # HTML das páginas
 ├── tests/
@@ -152,4 +155,4 @@ bucket via `wrangler.toml`:
 
 ## Licença
 
-MPL 2.0 — veja [LICENSE](./LICENSE).
+MIT — veja [LICENSE](./LICENSE).
