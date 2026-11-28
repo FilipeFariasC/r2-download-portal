@@ -89,6 +89,8 @@ describe("worker", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toContain("max-age=1800");
     expect(html).toContain("Root Title");
+    expect(html).toContain("my-bucket");
+    expect(html).not.toContain('class="bucket-name"');
 
     const dirIndex = html.indexOf('href="/dir"');
     const zeroIndex = html.indexOf("0.txt");
@@ -137,7 +139,7 @@ describe("worker", () => {
     const response = await get("/abc/123/def", makeEnv(files));
     const html = await response.text();
 
-    expect(html).toContain("Root Title");
+    expect(html).toContain("my-bucket");
     expect(html).toContain('href="/abc"');
     expect(html).toContain('href="/abc/123"');
     expect(html).toContain("breadcrumb-current");

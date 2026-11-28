@@ -85,7 +85,9 @@ export function renderListing({
   currentPath,
   entries,
 }: ListingOptions): string {
-  const breadcrumb = renderBreadcrumb(buildBreadcrumb(currentPath, siteTitle));
+  const breadcrumb = renderBreadcrumb(
+    buildBreadcrumb(currentPath, bucketName || siteTitle),
+  );
   const currentName =
     currentPath === "/" ? siteTitle : currentPath.split("/").pop() ?? siteTitle;
 
@@ -105,7 +107,6 @@ export function renderListing({
 <body>
   <header class="site-header">
     <a class="site-title" href="/">${escapeHtml(siteTitle)}</a>
-    ${bucketName ? `<span class="bucket-name">${escapeHtml(bucketName)}</span>` : ""}
   </header>
   <main class="content">
     ${breadcrumb}
@@ -120,7 +121,9 @@ export function renderNotFound(
   currentPath: string,
   bucketName?: string,
 ): string {
-  const breadcrumb = renderBreadcrumb(buildBreadcrumb(currentPath, siteTitle));
+  const breadcrumb = renderBreadcrumb(
+    buildBreadcrumb(currentPath, bucketName || siteTitle),
+  );
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -133,7 +136,6 @@ export function renderNotFound(
 <body>
   <header class="site-header">
     <a class="site-title" href="/">${escapeHtml(siteTitle)}</a>
-    ${bucketName ? `<span class="bucket-name">${escapeHtml(bucketName)}</span>` : ""}
   </header>
   <main class="content">
     ${breadcrumb}
