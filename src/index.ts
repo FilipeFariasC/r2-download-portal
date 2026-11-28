@@ -13,6 +13,9 @@ import {
 } from "./lib";
 import { renderListing, renderNotFound } from "./render";
 
+type I18NKeys = 'BUCKET_NAME' | 'OG_TITLE' | 'OG_SITE_NAME' | 'SITE_TITLE';
+type I18NLanguageKeys = `${I18NKeys}_${string}`;
+
 interface Env {
   BUCKET: R2Bucket;
   ASSETS: Fetcher;
@@ -21,7 +24,7 @@ interface Env {
   BUCKET_NAME?: string;
   OG_TITLE?: string;
   OG_SITE_NAME?: string;
-  [key: string]: unknown;
+  [key: I18NLanguageKeys]: string;
 }
 
 const CACHE_SECONDS = 30 * 60; // 30 minutes
@@ -124,7 +127,7 @@ function pickString(value: unknown): string | undefined {
 
 function localizedValue(
   env: Env,
-  key: string,
+  key: I18NKeys,
   locale: Locale,
   defaultLanguage: string,
 ): string | undefined {
