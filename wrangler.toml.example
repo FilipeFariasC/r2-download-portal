@@ -4,6 +4,8 @@ name = "r2-download-portal"
 main = "src/index.ts"
 compatibility_date = "2025-11-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
 
 # Assets estáticos (CSS, etc.)
 # Static assets (CSS, etc.)
