@@ -15,12 +15,14 @@ implementado como Cloudflare Worker com binding nativo de R2.
 - Breadcrumb no padrão `/abc/123/def` → `Título > abc > 123 > def`, com links
   para as pastas anteriores e o último item como texto.
 - Respostas de listagem e downloads com cache de **30 minutos**.
-- Título da página configurável via env (`SITE_TITLE`).
+- Título da página configurável via env (`SITE_TITLE`), com `<title>` no
+  formato `${og:title} · ${og:site_name}`.
 - Metadados Open Graph/Twitter (`og:title`, `og:site_name`, `twitter:title`,
   `og:image`/`twitter:image` = favicon), configuráveis via `OG_TITLE` e
   `OG_SITE_NAME`.
-- Conteúdo em **inglês (padrão)** e **pt-BR**, via `Accept-Language` ou
-  `?lang=pt`/`?lang=en`.
+- Idiomas configuráveis: `DEFAULT_LANGUAGE` define o padrão; valores
+  localizados usam `KEY_<LOCALE>` (ex.: `PT_BR`), com fallback para o idioma
+  padrão e para o valor base.
 - CSS servido por Workers Static Assets (`public/styles.css`).
 
 ## Requisitos
@@ -78,27 +80,36 @@ binding = "BUCKET"
 bucket_name = "r2-download-portal"   # bucket R2 usado por esta implantação
 
 [vars]
+DEFAULT_LANGUAGE = "en"              # idioma padrão (fallback)
+
 SITE_TITLE = "R2 Download Portal"    # fallback
-SITE_TITLE_EN = "R2 Download Portal" # inglês (padrão)
-SITE_TITLE_PT = "Portal de Downloads" # pt-BR
+SITE_TITLE_EN = "R2 Download Portal" # inglês
+SITE_TITLE_PT_BR = "Portal de Downloads" # pt-BR
 
 BUCKET_NAME = "Example"              # fallback
-BUCKET_NAME_EN = "Example"           # inglês (padrão)
-BUCKET_NAME_PT = "Exemplo"           # pt-BR
+BUCKET_NAME_EN = "Example"           # inglês
+BUCKET_NAME_PT_BR = "Exemplo"        # pt-BR
 
 # Metadados sociais (Open Graph/Twitter)
 OG_TITLE = "R2 Download Portal"      # fallback; padrão = nome da página
-OG_TITLE_EN = "R2 Download Portal"   # inglês (padrão)
-OG_TITLE_PT = "Portal de Downloads"  # pt-BR
+OG_TITLE_EN = "R2 Download Portal"   # inglês
+OG_TITLE_PT_BR = "Portal de Downloads" # pt-BR
 
 OG_SITE_NAME = "R2 Download Portal"  # fallback; padrão = SITE_TITLE
 OG_SITE_NAME_EN = "R2 Download Portal"
-OG_SITE_NAME_PT = "Portal de Downloads"
+OG_SITE_NAME_PT_BR = "Portal de Downloads"
 ```
 
-Os valores `*_EN`/`*_PT` são usados conforme o idioma resolvido; se ausentes,
-caem para `SITE_TITLE`/`BUCKET_NAME`/`OG_TITLE`/`OG_SITE_NAME` e, por fim, para
-os padrões (inglês, nome da página e título do site).
+Os valores localizados usam a chave `KEY_<LOCALE>`, onde `<LOCALE>` é o idioma
+em maiúsculas com `-` trocado por `_` (ex.: `pt-BR` → `PT_BR`, `en-US` →
+`EN_US`). A resolução é:
+
+```
+env[KEY_<LOCALE>] → env[KEY_<DEFAULT_LANGUAGE>] → env[KEY] → padrão
+```
+
+Assim é possível adicionar qualquer idioma (ex.: `OG_SITE_NAME_FR_FR`) sem
+alterar o código. O `<title>` é montado como `${og:title} · ${og:site_name}`.
 
 ### Secrets
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveLocale } from "../src/i18n";
+import { getMessages, localeToEnvKey, resolveLocale } from "../src/i18n";
 
 describe("resolveLocale", () => {
   it("defaults to English", () => {
@@ -18,15 +18,49 @@ describe("resolveLocale", () => {
     ).toBe("pt-BR");
   });
 
-  it("falls back to English for unsupported languages", () => {
+  it("accepts arbitrary languages", () => {
     expect(
       resolveLocale(new URL("https://example.com/"), "fr-FR,fr;q=0.9"),
-    ).toBe("en");
+    ).toBe("fr-FR");
   });
 
-  it("ignores unsupported lang values and uses the header", () => {
+  it("uses the lang query parameter for arbitrary languages", () => {
     expect(
-      resolveLocale(new URL("https://example.com/?lang=fr"), "pt-BR"),
-    ).toBe("pt-BR");
+      resolveLocale(new URL("https://example.com/?lang=de"), "pt-BR"),
+    ).toBe("de");
+  });
+
+  it("uses the configured default language", () => {
+    expect(resolveLocale(new URL("https://example.com/"), null, "pt-BR")).toBe(
+      "pt-BR",
+    );
+  });
+
+  it("normalizes locale casing", () => {
+    expect(
+      resolveLocale(new URL("https://example.com/?lang=fr-fr"), null),
+    ).toBe("fr-FR");
+  });
+});
+
+describe("localeToEnvKey", () => {
+  it("uppercases and replaces dashes with underscores", () => {
+    expect(localeToEnvKey("pt-BR")).toBe("PT_BR");
+    expect(localeToEnvKey("en-US")).toBe("EN_US");
+    expect(localeToEnvKey("fr")).toBe("FR");
+  });
+});
+
+describe("getMessages", () => {
+  it("returns the locale messages", () => {
+    expect(getMessages("pt-BR").dir).toBe("diretório");
+  });
+
+  it("falls back to the default language messages", () => {
+    expect(getMessages("fr-FR", "pt-BR").dir).toBe("diretório");
+  });
+
+  it("falls back to English when nothing matches", () => {
+    expect(getMessages("fr-FR", "de-DE").dir).toBe("directory");
   });
 });

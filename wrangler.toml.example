@@ -20,15 +20,19 @@ binding = "BUCKET"
 bucket_name = "r2-bucket-id-xpto"
 
 [vars]
+# Idioma padrão (fallback quando não há ?lang= nem Accept-Language)
+# Default language (fallback when there is no ?lang= or Accept-Language)
+DEFAULT_LANGUAGE = "en"
+
 # Título do site (fallback para todos os idiomas)
 # Site title (fallback for all languages)
 SITE_TITLE = "R2 Download Portal"
 # Título em inglês
 # English title
 SITE_TITLE_EN = "R2 Download Portal"
-# Título em pt-BR
-# pt-BR title
-SITE_TITLE_PT = "Portal de Downloads"
+# Título em pt-BR (chave = locale em maiúsculas, "-" → "_")
+# pt-BR title (key = uppercase locale, "-" → "_")
+SITE_TITLE_PT_BR = "Portal de Downloads"
 
 # Nome humanizado do bucket (fallback)
 # Human-readable bucket name (fallback)
@@ -38,7 +42,7 @@ BUCKET_NAME = "Example"
 BUCKET_NAME_EN = "Example"
 # Nome do bucket em pt-BR
 # pt-BR bucket name
-BUCKET_NAME_PT = "Exemplo"
+BUCKET_NAME_PT_BR = "Exemplo"
 
 # Metadados sociais / Social metadata (Open Graph, Twitter)
 # Título social (fallback; padrão = nome da página)
@@ -47,7 +51,7 @@ OG_TITLE = "R2 Download Portal"
 # Título social em inglês / English social title
 OG_TITLE_EN = "R2 Download Portal"
 # Título social em pt-BR / pt-BR social title
-OG_TITLE_PT = "Portal de Downloads"
+OG_TITLE_PT_BR = "Portal de Downloads"
 
 # Nome do site social (fallback; padrão = SITE_TITLE)
 # Social site name (fallback; defaults to SITE_TITLE)
@@ -55,4 +59,4 @@ OG_SITE_NAME = "R2 Download Portal"
 # Nome do site social em inglês / English social site name
 OG_SITE_NAME_EN = "R2 Download Portal"
 # Nome do site social em pt-BR / pt-BR social site name
-OG_SITE_NAME_PT = "Portal de Downloads"
+OG_SITE_NAME_PT_BR = "Portal de Downloads"

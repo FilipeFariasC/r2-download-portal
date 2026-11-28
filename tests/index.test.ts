@@ -176,9 +176,9 @@ describe("worker", () => {
   it("uses localized SITE_TITLE and BUCKET_NAME", async () => {
     const env = makeEnv(files, {
       SITE_TITLE_EN: "English Title",
-      SITE_TITLE_PT: "Título PT",
+      SITE_TITLE_PT_BR: "Título PT",
       BUCKET_NAME_EN: "Bucket EN",
-      BUCKET_NAME_PT: "Bucket PT",
+      BUCKET_NAME_PT_BR: "Bucket PT",
     });
 
     const ptResponse = await get("/", env, { "Accept-Language": "pt-BR" });
@@ -242,9 +242,9 @@ describe("worker", () => {
   it("supports localized OG values", async () => {
     const env = makeEnv(files, {
       OG_TITLE_EN: "OG EN",
-      OG_TITLE_PT: "OG PT",
+      OG_TITLE_PT_BR: "OG PT",
       OG_SITE_NAME_EN: "Site EN",
-      OG_SITE_NAME_PT: "Site PT",
+      OG_SITE_NAME_PT_BR: "Site PT",
     });
 
     const ptHtml = await (
@@ -258,6 +258,57 @@ describe("worker", () => {
     ).text();
     expect(enHtml).toContain('content="OG EN"');
     expect(enHtml).toContain('content="Site EN"');
+  });
+
+  it("uses DEFAULT_LANGUAGE when no lang is provided", async () => {
+    const response = await get(
+      "/",
+      makeEnv(files, { DEFAULT_LANGUAGE: "pt-BR" }),
+    );
+    const html = await response.text();
+
+    expect(response.headers.get("Content-Language")).toBe("pt-BR");
+    expect(html).toContain('<html lang="pt-BR">');
+    expect(html).toContain("diretório");
+  });
+
+  it("supports arbitrary locales with the env fallback chain", async () => {
+    const env = makeEnv(files, {
+      DEFAULT_LANGUAGE: "en",
+      OG_TITLE_EN: "OG EN",
+      OG_SITE_NAME_EN: "Site EN",
+      OG_TITLE_FR_FR: "Titre FR",
+      OG_SITE_NAME_FR_FR: "Site FR",
+    });
+
+    const frHtml = await (
+      await get("/", env, { "Accept-Language": "fr-FR" })
+    ).text();
+    expect(frHtml).toContain('<html lang="fr-FR">');
+    expect(frHtml).toContain('content="Titre FR"');
+    expect(frHtml).toContain('content="Site FR"');
+    expect(frHtml).toContain("<title>Titre FR · Site FR</title>");
+
+    // No es-ES values: falls back to DEFAULT_LANGUAGE (en).
+    const esHtml = await (
+      await get("/", env, { "Accept-Language": "es-ES" })
+    ).text();
+    expect(esHtml).toContain('<html lang="es-ES">');
+    expect(esHtml).toContain('content="OG EN"');
+    expect(esHtml).toContain('content="Site EN"');
+  });
+
+  it("falls back to the base value when localized env vars are missing", async () => {
+    const env = makeEnv(files, {
+      OG_TITLE: "Base Title",
+      OG_SITE_NAME: "Base Site",
+    });
+    const html = await (
+      await get("/", env, { "Accept-Language": "de-DE" })
+    ).text();
+
+    expect(html).toContain('content="Base Title"');
+    expect(html).toContain('content="Base Site"');
   });
 
   it("supports pt-BR via lang query and propagates it in links", async () => {

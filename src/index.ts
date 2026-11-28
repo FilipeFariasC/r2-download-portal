@@ -1,4 +1,9 @@
-import { DEFAULT_LOCALE, resolveLocale, type Locale } from "./i18n";
+import {
+  DEFAULT_LOCALE,
+  localeToEnvKey,
+  resolveLocale,
+  type Locale,
+} from "./i18n";
 import {
   buildBreadcrumb,
   keyFromPath,
@@ -11,18 +16,12 @@ import { renderListing, renderNotFound } from "./render";
 interface Env {
   BUCKET: R2Bucket;
   ASSETS: Fetcher;
+  DEFAULT_LANGUAGE?: string;
   SITE_TITLE?: string;
-  SITE_TITLE_EN?: string;
-  SITE_TITLE_PT?: string;
   BUCKET_NAME?: string;
-  BUCKET_NAME_EN?: string;
-  BUCKET_NAME_PT?: string;
   OG_TITLE?: string;
-  OG_TITLE_EN?: string;
-  OG_TITLE_PT?: string;
   OG_SITE_NAME?: string;
-  OG_SITE_NAME_EN?: string;
-  OG_SITE_NAME_PT?: string;
+  [key: string]: unknown;
 }
 
 const CACHE_SECONDS = 30 * 60; // 30 minutes
@@ -119,13 +118,21 @@ function downloadResponse(object: R2ObjectBody, key: string): Response {
   return new Response(object.body, { headers });
 }
 
-function localizedName(
+function pickString(value: unknown): string | undefined {
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+function localizedValue(
+  env: Env,
+  key: string,
   locale: Locale,
-  english: string | undefined,
-  portuguese: string | undefined,
-  fallback: string | undefined,
+  defaultLanguage: string,
 ): string | undefined {
-  return locale === "pt-BR" ? (portuguese ?? fallback) : (english ?? fallback);
+  return (
+    pickString(env[`${key}_${localeToEnvKey(locale)}`]) ??
+    pickString(env[`${key}_${localeToEnvKey(defaultLanguage)}`]) ??
+    pickString(env[key])
+  );
 }
 
 function htmlResponse(
@@ -156,7 +163,12 @@ export default {
 
     const url = new URL(request.url);
     const normalizedPath = normalizePath(url.pathname);
-    const locale = resolveLocale(url, request.headers.get("Accept-Language"));
+    const defaultLanguage = pickString(env.DEFAULT_LANGUAGE) ?? "en";
+    const locale = resolveLocale(
+      url,
+      request.headers.get("Accept-Language"),
+      defaultLanguage,
+    );
     const langParam = url.searchParams.get("lang");
     const langSuffix = langParam ? `?lang=${encodeURIComponent(locale)}` : "";
 
@@ -168,31 +180,17 @@ export default {
 
     const key = keyFromPath(normalizedPath);
     const siteTitle =
-      localizedName(
-        locale,
-        env.SITE_TITLE_EN,
-        env.SITE_TITLE_PT,
-        env.SITE_TITLE,
-      ) || "R2 Download Portal";
-    const bucketName = localizedName(
+      localizedValue(env, "SITE_TITLE", locale, defaultLanguage) ||
+      "R2 Download Portal";
+    const bucketName = localizedValue(
+      env,
+      "BUCKET_NAME",
       locale,
-      env.BUCKET_NAME_EN,
-      env.BUCKET_NAME_PT,
-      env.BUCKET_NAME,
+      defaultLanguage,
     );
-    const ogTitle = localizedName(
-      locale,
-      env.OG_TITLE_EN,
-      env.OG_TITLE_PT,
-      env.OG_TITLE,
-    );
+    const ogTitle = localizedValue(env, "OG_TITLE", locale, defaultLanguage);
     const ogSiteName =
-      localizedName(
-        locale,
-        env.OG_SITE_NAME_EN,
-        env.OG_SITE_NAME_PT,
-        env.OG_SITE_NAME,
-      ) || siteTitle;
+      localizedValue(env, "OG_SITE_NAME", locale, defaultLanguage) || siteTitle;
 
     // If the path points to an existing object, serve it as a download.
     if (key !== "") {
@@ -217,6 +215,7 @@ export default {
           langSuffix,
           ogTitle,
           ogSiteName,
+          defaultLanguage,
         }),
         404,
         locale,
@@ -235,6 +234,7 @@ export default {
         langSuffix,
         ogTitle,
         ogSiteName,
+        defaultLanguage,
       }),
       200,
       locale,

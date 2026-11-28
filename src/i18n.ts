@@ -1,6 +1,4 @@
-export type Locale = "en" | "pt-BR";
-
-export const DEFAULT_LOCALE: Locale = "en";
+export type Locale = string;
 
 export interface Messages {
   dir: string;
@@ -11,7 +9,7 @@ export interface Messages {
   breadcrumbLabel: string;
 }
 
-const messages: Record<Locale, Messages> = {
+const messages: Record<string, Messages> = {
   en: {
     dir: "directory",
     empty: "No files or directories found.",
@@ -31,28 +29,32 @@ const messages: Record<Locale, Messages> = {
   },
 };
 
-export function getMessages(locale: Locale): Messages {
-  return messages[locale];
-}
-
-function normalizeLocale(value: string | null | undefined): Locale | null {
+function normalizeTag(value: string | null | undefined): string | null {
   if (!value) return null;
 
-  const tag = value.trim().toLowerCase();
+  const tag = value.trim();
+  if (!tag) return null;
 
-  if (tag === "pt" || tag.startsWith("pt-")) return "pt-BR";
-  if (tag === "en" || tag.startsWith("en-")) return "en";
+  const lower = tag.toLowerCase();
+  if (lower === "pt" || lower.startsWith("pt-")) return "pt-BR";
+  if (lower === "en" || lower.startsWith("en-")) return "en";
 
-  return null;
+  const parts = tag.split(/[-_]/);
+  return parts
+    .map((part, index) => {
+      if (index === 0) return part.toLowerCase();
+      if (part.length === 2 || /^\d{3}$/.test(part)) return part.toUpperCase();
+      return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+    })
+    .join("-");
 }
 
-function fromAcceptLanguage(header: string | null): Locale | null {
+function fromAcceptLanguage(header: string | null): string | null {
   if (!header) return null;
 
   for (const part of header.split(",")) {
     const tag = part.split(";")[0]?.trim();
-    const locale = normalizeLocale(tag);
-
+    const locale = normalizeTag(tag);
     if (locale) return locale;
   }
 
@@ -63,12 +65,32 @@ function fromAcceptLanguage(header: string | null): Locale | null {
  * Resolves the UI locale with this priority:
  *   1. `?lang=` query parameter
  *   2. `Accept-Language` header
- *   3. English (default)
+ *   3. `DEFAULT_LANGUAGE` (defaults to English)
  */
-export function resolveLocale(url: URL, acceptLanguage: string | null): Locale {
+export function resolveLocale(
+  url: URL,
+  acceptLanguage: string | null,
+  defaultLanguage = "en",
+): Locale {
+  const normalizedDefault = normalizeTag(defaultLanguage) ?? defaultLanguage;
+
   return (
-    normalizeLocale(url.searchParams.get("lang")) ??
+    normalizeTag(url.searchParams.get("lang")) ??
     fromAcceptLanguage(acceptLanguage) ??
-    DEFAULT_LOCALE
+    normalizedDefault
   );
 }
+
+export function localeToEnvKey(locale: string): string {
+  return locale.toUpperCase().replace(/-/g, "_");
+}
+
+export function getMessages(locale: string, defaultLanguage = "en"): Messages {
+  return (
+    messages[locale] ??
+    messages[normalizeTag(defaultLanguage) ?? defaultLanguage] ??
+    messages.en
+  );
+}
+
+export const DEFAULT_LOCALE: Locale = "en";

@@ -108,6 +108,7 @@ export interface ListingOptions {
   langSuffix?: string;
   ogTitle?: string;
   ogSiteName?: string;
+  defaultLanguage?: string;
 }
 
 export function renderListing({
@@ -119,8 +120,9 @@ export function renderListing({
   langSuffix = "",
   ogTitle,
   ogSiteName,
+  defaultLanguage = "en",
 }: ListingOptions): string {
-  const messages = getMessages(locale);
+  const messages = getMessages(locale, defaultLanguage);
   const breadcrumb = renderBreadcrumb(
     buildBreadcrumb(currentPath, bucketName || siteTitle),
     messages,
@@ -130,10 +132,9 @@ export function renderListing({
     currentPath === "/"
       ? siteTitle
       : (currentPath.split("/").pop() ?? siteTitle);
-  const socialMeta = renderSocialMeta(
-    ogTitle || currentName,
-    ogSiteName || siteTitle,
-  );
+  const title = ogTitle || currentName;
+  const siteName = ogSiteName || siteTitle;
+  const socialMeta = renderSocialMeta(title, siteName);
 
   const content =
     entries.length === 0
@@ -147,7 +148,7 @@ export function renderListing({
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(currentName)} · ${escapeHtml(siteTitle)}</title>
+  <title>${escapeHtml(title)} · ${escapeHtml(siteName)}</title>
   ${socialMeta}
   <link rel="stylesheet" href="/styles.css">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
@@ -172,6 +173,7 @@ export interface NotFoundOptions {
   langSuffix?: string;
   ogTitle?: string;
   ogSiteName?: string;
+  defaultLanguage?: string;
 }
 
 export function renderNotFound({
@@ -182,25 +184,25 @@ export function renderNotFound({
   langSuffix = "",
   ogTitle,
   ogSiteName,
+  defaultLanguage = "en",
 }: NotFoundOptions): string {
-  const messages = getMessages(locale);
+  const messages = getMessages(locale, defaultLanguage);
   const breadcrumb = renderBreadcrumb(
     buildBreadcrumb(currentPath, bucketName || siteTitle),
     messages,
     langSuffix,
   );
   const rootHref = escapeHtml(withLang("/", langSuffix));
-  const socialMeta = renderSocialMeta(
-    ogTitle || messages.notFoundTitle,
-    ogSiteName || siteTitle,
-  );
+  const title = ogTitle || messages.notFoundTitle;
+  const siteName = ogSiteName || siteTitle;
+  const socialMeta = renderSocialMeta(title, siteName);
 
   return `<!doctype html>
 <html lang="${locale}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(messages.notFoundTitle)} · ${escapeHtml(siteTitle)}</title>
+  <title>${escapeHtml(title)} · ${escapeHtml(siteName)}</title>
   ${socialMeta}
   <link rel="stylesheet" href="/styles.css">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
