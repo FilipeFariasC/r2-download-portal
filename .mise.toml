@@ -25,6 +25,10 @@ run = "pnpm lint"
 description = "Format the codebase with Prettier"
 run = "pnpm format"
 
+[tasks."format:check"]
+description = "Check formatting with Prettier"
+run = "pnpm format:check"
+
 [tasks.test]
 description = "Run the test suite"
 run = "pnpm test"
@@ -34,8 +38,8 @@ description = "Run TypeScript type checking"
 run = "pnpm typecheck"
 
 [tasks."ci:test"]
-description = "Simulate the GitLab test stage (typecheck, lint, tests)"
-run = "pnpm typecheck && pnpm lint && pnpm test"
+description = "Simulate the GitLab test stage (typecheck, lint, format, tests)"
+run = "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
 
 [tasks.sast]
 description = "Simulate the GitLab SAST stage"

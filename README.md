@@ -35,6 +35,7 @@ implementado como Cloudflare Worker com binding nativo de R2.
 ```bash
 mise install       # instala node e pnpm definidos em .mise.toml
 pnpm install
+cp wrangler.toml.example wrangler.toml  # config local (ignorada pelo git)
 ```
 
 ### Tarefas do mise
@@ -45,11 +46,12 @@ mise run dev           # Worker local (R2 emulado)
 mise run dev:remote    # Worker local usando o R2 remoto
 mise run lint
 mise run format
+mise run format:check
 mise run test
 mise run typecheck
 mise run ci            # simula o pipeline do GitLab (test + SAST + secrets)
-mise run sast          # semgrep
-mise run secret-detection # gitleaks
+mise run sast          # opengrep
+mise run secret-detection # betterleaks
 mise run deploy
 ```
 
@@ -71,7 +73,14 @@ mise run deploy -c test.wrangler.toml --dry-run
 
 ## Configuração
 
-Edite `wrangler.toml`:
+Copie o template e ajuste os valores:
+
+```bash
+cp wrangler.toml.example wrangler.toml
+```
+
+`wrangler.toml` é ignorado pelo git; `wrangler.toml.example` é o template
+versionado.
 
 ```toml
 name = "r2-download-portal"          # nome do Worker
@@ -137,6 +146,7 @@ Toda nova feature deve vir com testes (ver `AGENTS.md`).
 ```bash
 pnpm test
 pnpm typecheck
+pnpm format:check
 ```
 
 ## Qualidade de código
@@ -152,7 +162,14 @@ pnpm format:check  # verifica formatação
 
 ## CI local (GitLab)
 
-O estágio de CI do GitLab pode ser simulado localmente:
+O pipeline do GitLab (`.gitlab-ci.yml`) executa:
+
+- **test** — `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test`
+- **sast** — OpenGrep (template `Jobs/SAST.gitlab-ci.yml`)
+- **secret_detection** — Secret Detection (template
+  `Jobs/Secret-Detection.gitlab-ci.yml`)
+
+O mesmo pipeline pode ser simulado localmente:
 
 ```bash
 mise run ci
@@ -160,7 +177,7 @@ mise run ci
 
 O comando executa, em sequência:
 
-- `ci:test` — `pnpm typecheck && pnpm lint && pnpm test`
+- `ci:test` — `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test`
 - `sast` — `opengrep scan --config auto`
 - `secret-detection` — `betterleaks detect --source .`
 
@@ -168,9 +185,14 @@ As ferramentas `opengrep` e `betterleaks` são provisionadas pelo `mise install`
 
 ## Deploy
 
+Com o `wrangler.toml` local criado:
+
 ```bash
-pnpm deploy
+mise run deploy -c wrangler.toml
 ```
+
+Também é possível usar `pnpm deploy` diretamente, desde que `wrangler.toml`
+exista na raiz.
 
 ## Replicar para outro bucket / implantação
 
