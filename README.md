@@ -43,13 +43,20 @@ mise run typecheck
 mise run deploy
 ```
 
-As tarefas de `dev`, `dev:remote` e `deploy` repassam argumentos para o
-Wrangler. Use `-c` para escolher outro arquivo de configuração:
+As tarefas de `dev`, `dev:remote` e `deploy` **exigem** o argumento `-c`
+(ou `--config`) com o arquivo de configuração do Wrangler:
 
 ```bash
-mise run dev -- -c test.wrangler.toml
-mise run dev:remote -- -c test.wrangler.toml
-mise run deploy -- -c test.wrangler.toml
+mise run dev -c test.wrangler.toml
+mise run dev:remote -c test.wrangler.toml
+mise run deploy -c test.wrangler.toml
+```
+
+Sem `-c`, a tarefa falha com `missing required -c/--config <file>`.
+Outros argumentos continuam sendo repassados ao Wrangler, por exemplo:
+
+```bash
+mise run deploy -c test.wrangler.toml --dry-run
 ```
 
 ## Configuração
