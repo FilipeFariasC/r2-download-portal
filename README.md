@@ -160,6 +160,7 @@ bucket via `wrangler.toml`:
 ├── AGENTS.md           # regras do projeto (testes obrigatórios)
 ├── LICENSE             # MIT
 ├── public/
+│   ├── favicon.ico     # ícone do site
 │   └── styles.css      # Workers Static Assets
 ├── src/
 │   ├── index.ts        # handler do Worker

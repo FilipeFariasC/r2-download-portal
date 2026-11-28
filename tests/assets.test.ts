@@ -6,6 +6,8 @@ const styles = readFileSync(
   "utf8",
 );
 
+const favicon = readFileSync(new URL("../public/favicon.ico", import.meta.url));
+
 describe("static assets", () => {
   it("enables cross-document view transitions", () => {
     expect(styles).toContain("@view-transition");
@@ -15,5 +17,10 @@ describe("static assets", () => {
   it("assigns view transition names to the stable layout regions", () => {
     expect(styles).toContain("view-transition-name: site-header");
     expect(styles).toContain("view-transition-name: site-content");
+  });
+
+  it("ships a real ICO favicon", () => {
+    expect(favicon.length).toBeGreaterThan(0);
+    expect([...favicon.subarray(0, 4)]).toEqual([0, 0, 1, 0]);
   });
 });

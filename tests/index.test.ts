@@ -101,6 +101,7 @@ describe("worker", () => {
     expect(html).toContain("my-bucket");
     expect(html).toContain('<html lang="en">');
     expect(html).toContain("directory");
+    expect(html).toContain('href="/favicon.ico"');
     expect(html).not.toContain('class="bucket-name"');
 
     const dirIndex = html.indexOf('href="/dir"');
@@ -202,5 +203,11 @@ describe("worker", () => {
 
     expect(response.status).toBe(200);
     expect(await response.text()).toContain("color: red");
+  });
+
+  it("serves the favicon from static assets", async () => {
+    const response = await get("/favicon.ico", makeEnv(files));
+
+    expect(response.status).toBe(200);
   });
 });

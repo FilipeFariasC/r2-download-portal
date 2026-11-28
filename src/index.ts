@@ -141,8 +141,9 @@ export default {
     const langParam = url.searchParams.get("lang");
     const langSuffix = langParam ? `?lang=${encodeURIComponent(locale)}` : "";
 
-    // Static assets (CSS lives in ./public and is served by Workers Assets).
-    if (normalizedPath === "/styles.css") {
+    // Static assets (CSS and favicon live in ./public and are served by
+    // Workers Assets).
+    if (normalizedPath === "/styles.css" || normalizedPath === "/favicon.ico") {
       return env.ASSETS.fetch(request);
     }
 

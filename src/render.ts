@@ -131,6 +131,7 @@ export function renderListing({
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(currentName)} · ${escapeHtml(siteTitle)}</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
 </head>
 <body>
   <header class="site-header">
@@ -174,6 +175,7 @@ export function renderNotFound({
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(messages.notFoundTitle)} · ${escapeHtml(siteTitle)}</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
 </head>
 <body>
   <header class="site-header">
