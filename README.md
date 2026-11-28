@@ -42,6 +42,9 @@ mise run lint
 mise run format
 mise run test
 mise run typecheck
+mise run ci            # simula o pipeline do GitLab (test + SAST + secrets)
+mise run sast          # semgrep
+mise run secret-detection # gitleaks
 mise run deploy
 ```
 
@@ -114,6 +117,22 @@ pnpm lint:fix      # corrige problemas automaticamente
 pnpm format        # formata com Prettier
 pnpm format:check  # verifica formatação
 ```
+
+## CI local (GitLab)
+
+O estágio de CI do GitLab pode ser simulado localmente:
+
+```bash
+mise run ci
+```
+
+O comando executa, em sequência:
+
+- `ci:test` — `pnpm typecheck && pnpm lint && pnpm test`
+- `sast` — `semgrep scan --config auto`
+- `secret-detection` — `gitleaks detect --source .`
+
+As ferramentas `semgrep` e `gitleaks` são provisionadas pelo `mise install`.
 
 ## Deploy
 

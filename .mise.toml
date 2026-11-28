@@ -1,6 +1,8 @@
 [tools]
 node = "26"
 pnpm = "12"
+gitleaks = "latest"
+semgrep = "latest"
 
 [tasks.install]
 description = "Install project dependencies"
@@ -29,6 +31,22 @@ run = "pnpm test"
 [tasks.typecheck]
 description = "Run TypeScript type checking"
 run = "pnpm typecheck"
+
+[tasks."ci:test"]
+description = "Simulate the GitLab test stage (typecheck, lint, tests)"
+run = "pnpm typecheck && pnpm lint && pnpm test"
+
+[tasks.sast]
+description = "Simulate the GitLab SAST stage"
+run = "semgrep scan --config auto --error --exclude node_modules --exclude .wrangler --exclude dist ."
+
+[tasks."secret-detection"]
+description = "Simulate the GitLab Secret Detection stage"
+run = "gitleaks detect --source . --redact --verbose"
+
+[tasks.ci]
+description = "Simulate the GitLab CI pipeline locally"
+run = "mise run ci:test && mise run sast && mise run secret-detection"
 
 [tasks.deploy]
 description = "Deploy the Worker"
