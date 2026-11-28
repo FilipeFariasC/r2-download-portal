@@ -9,3 +9,4 @@ coverage/
 wrangler.toml
 *.wrangler.toml
 *.wrangler.toml
+.pnpm-store
