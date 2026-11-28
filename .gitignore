@@ -6,4 +6,6 @@ coverage/
 .env
 .env.*
 !.env.example
+wrangler.toml
+*.wrangler.toml
 *.wrangler.toml

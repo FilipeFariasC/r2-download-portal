@@ -8,11 +8,11 @@ run = "pnpm install"
 
 [tasks.dev]
 description = "Start the local Worker server (R2 emulated locally)"
-run = "pnpm dev"
+run = "pnpm exec wrangler dev"
 
 [tasks."dev:remote"]
 description = "Start the Worker server against the remote R2 bucket"
-run = "pnpm dev --remote"
+run = "pnpm exec wrangler dev --remote"
 
 [tasks.lint]
 description = "Run ESLint"
@@ -32,4 +32,4 @@ run = "pnpm typecheck"
 
 [tasks.deploy]
 description = "Deploy the Worker"
-run = "pnpm deploy"
+run = "pnpm exec wrangler deploy"

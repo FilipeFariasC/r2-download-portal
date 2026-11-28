@@ -43,6 +43,15 @@ mise run typecheck
 mise run deploy
 ```
 
+As tarefas de `dev`, `dev:remote` e `deploy` repassam argumentos para o
+Wrangler. Use `-c` para escolher outro arquivo de configuração:
+
+```bash
+mise run dev -- -c test.wrangler.toml
+mise run dev:remote -- -c test.wrangler.toml
+mise run deploy -- -c test.wrangler.toml
+```
+
 ## Configuração
 
 Edite `wrangler.toml`:
