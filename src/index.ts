@@ -17,6 +17,12 @@ interface Env {
   BUCKET_NAME?: string;
   BUCKET_NAME_EN?: string;
   BUCKET_NAME_PT?: string;
+  OG_TITLE?: string;
+  OG_TITLE_EN?: string;
+  OG_TITLE_PT?: string;
+  OG_SITE_NAME?: string;
+  OG_SITE_NAME_EN?: string;
+  OG_SITE_NAME_PT?: string;
 }
 
 const CACHE_SECONDS = 30 * 60; // 30 minutes
@@ -174,6 +180,19 @@ export default {
       env.BUCKET_NAME_PT,
       env.BUCKET_NAME,
     );
+    const ogTitle = localizedName(
+      locale,
+      env.OG_TITLE_EN,
+      env.OG_TITLE_PT,
+      env.OG_TITLE,
+    );
+    const ogSiteName =
+      localizedName(
+        locale,
+        env.OG_SITE_NAME_EN,
+        env.OG_SITE_NAME_PT,
+        env.OG_SITE_NAME,
+      ) || siteTitle;
 
     // If the path points to an existing object, serve it as a download.
     if (key !== "") {
@@ -196,6 +215,8 @@ export default {
           bucketName,
           locale,
           langSuffix,
+          ogTitle,
+          ogSiteName,
         }),
         404,
         locale,
@@ -212,6 +233,8 @@ export default {
         entries,
         locale,
         langSuffix,
+        ogTitle,
+        ogSiteName,
       }),
       200,
       locale,

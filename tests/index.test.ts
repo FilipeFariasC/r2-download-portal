@@ -206,6 +206,60 @@ describe("worker", () => {
     expect(html).toContain("my-bucket");
   });
 
+  it("renders Open Graph and Twitter metadata", async () => {
+    const response = await get("/dir", makeEnv(files));
+    const html = await response.text();
+
+    expect(html).toContain('<meta property="og:title" content="dir">');
+    expect(html).toContain(
+      '<meta property="og:site_name" content="Root Title">',
+    );
+    expect(html).toContain('<meta property="og:type" content="website">');
+    expect(html).toContain('<meta property="og:image" content="/favicon.ico">');
+    expect(html).toContain('<meta name="twitter:card" content="summary">');
+    expect(html).toContain('<meta name="twitter:title" content="dir">');
+    expect(html).toContain(
+      '<meta name="twitter:image" content="/favicon.ico">',
+    );
+  });
+
+  it("lets OG_TITLE and OG_SITE_NAME override the defaults", async () => {
+    const env = makeEnv(files, {
+      OG_TITLE: "Shared Title",
+      OG_SITE_NAME: "Shared Site",
+    });
+    const html = await (await get("/dir", env)).text();
+
+    expect(html).toContain('<meta property="og:title" content="Shared Title">');
+    expect(html).toContain(
+      '<meta property="og:site_name" content="Shared Site">',
+    );
+    expect(html).toContain(
+      '<meta name="twitter:title" content="Shared Title">',
+    );
+  });
+
+  it("supports localized OG values", async () => {
+    const env = makeEnv(files, {
+      OG_TITLE_EN: "OG EN",
+      OG_TITLE_PT: "OG PT",
+      OG_SITE_NAME_EN: "Site EN",
+      OG_SITE_NAME_PT: "Site PT",
+    });
+
+    const ptHtml = await (
+      await get("/", env, { "Accept-Language": "pt-BR" })
+    ).text();
+    expect(ptHtml).toContain('content="OG PT"');
+    expect(ptHtml).toContain('content="Site PT"');
+
+    const enHtml = await (
+      await get("/", env, { "Accept-Language": "en" })
+    ).text();
+    expect(enHtml).toContain('content="OG EN"');
+    expect(enHtml).toContain('content="Site EN"');
+  });
+
   it("supports pt-BR via lang query and propagates it in links", async () => {
     const response = await get("/?lang=pt", makeEnv(files));
     const html = await response.text();

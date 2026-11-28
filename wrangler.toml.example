@@ -39,3 +39,20 @@ BUCKET_NAME_EN = "Example"
 # Nome do bucket em pt-BR
 # pt-BR bucket name
 BUCKET_NAME_PT = "Exemplo"
+
+# Metadados sociais / Social metadata (Open Graph, Twitter)
+# Título social (fallback; padrão = nome da página)
+# Social title (fallback; defaults to the page name)
+OG_TITLE = "R2 Download Portal"
+# Título social em inglês / English social title
+OG_TITLE_EN = "R2 Download Portal"
+# Título social em pt-BR / pt-BR social title
+OG_TITLE_PT = "Portal de Downloads"
+
+# Nome do site social (fallback; padrão = SITE_TITLE)
+# Social site name (fallback; defaults to SITE_TITLE)
+OG_SITE_NAME = "R2 Download Portal"
+# Nome do site social em inglês / English social site name
+OG_SITE_NAME_EN = "R2 Download Portal"
+# Nome do site social em pt-BR / pt-BR social site name
+OG_SITE_NAME_PT = "Portal de Downloads"

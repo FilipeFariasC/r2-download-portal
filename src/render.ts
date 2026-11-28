@@ -89,6 +89,16 @@ function renderEntry(
   </li>`;
 }
 
+function renderSocialMeta(title: string, siteName: string): string {
+  return `<meta property="og:title" content="${escapeHtml(title)}">
+  <meta property="og:site_name" content="${escapeHtml(siteName)}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/favicon.ico">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${escapeHtml(title)}">
+  <meta name="twitter:image" content="/favicon.ico">`;
+}
+
 export interface ListingOptions {
   siteTitle: string;
   bucketName?: string;
@@ -96,6 +106,8 @@ export interface ListingOptions {
   entries: Entry[];
   locale: Locale;
   langSuffix?: string;
+  ogTitle?: string;
+  ogSiteName?: string;
 }
 
 export function renderListing({
@@ -105,6 +117,8 @@ export function renderListing({
   entries,
   locale,
   langSuffix = "",
+  ogTitle,
+  ogSiteName,
 }: ListingOptions): string {
   const messages = getMessages(locale);
   const breadcrumb = renderBreadcrumb(
@@ -116,6 +130,10 @@ export function renderListing({
     currentPath === "/"
       ? siteTitle
       : (currentPath.split("/").pop() ?? siteTitle);
+  const socialMeta = renderSocialMeta(
+    ogTitle || currentName,
+    ogSiteName || siteTitle,
+  );
 
   const content =
     entries.length === 0
@@ -130,6 +148,7 @@ export function renderListing({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(currentName)} · ${escapeHtml(siteTitle)}</title>
+  ${socialMeta}
   <link rel="stylesheet" href="/styles.css">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
 </head>
@@ -151,6 +170,8 @@ export interface NotFoundOptions {
   bucketName?: string;
   locale: Locale;
   langSuffix?: string;
+  ogTitle?: string;
+  ogSiteName?: string;
 }
 
 export function renderNotFound({
@@ -159,6 +180,8 @@ export function renderNotFound({
   bucketName,
   locale,
   langSuffix = "",
+  ogTitle,
+  ogSiteName,
 }: NotFoundOptions): string {
   const messages = getMessages(locale);
   const breadcrumb = renderBreadcrumb(
@@ -167,6 +190,10 @@ export function renderNotFound({
     langSuffix,
   );
   const rootHref = escapeHtml(withLang("/", langSuffix));
+  const socialMeta = renderSocialMeta(
+    ogTitle || messages.notFoundTitle,
+    ogSiteName || siteTitle,
+  );
 
   return `<!doctype html>
 <html lang="${locale}">
@@ -174,6 +201,7 @@ export function renderNotFound({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(messages.notFoundTitle)} · ${escapeHtml(siteTitle)}</title>
+  ${socialMeta}
   <link rel="stylesheet" href="/styles.css">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
 </head>

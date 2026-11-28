@@ -16,6 +16,9 @@ implementado como Cloudflare Worker com binding nativo de R2.
   para as pastas anteriores e o último item como texto.
 - Respostas de listagem e downloads com cache de **30 minutos**.
 - Título da página configurável via env (`SITE_TITLE`).
+- Metadados Open Graph/Twitter (`og:title`, `og:site_name`, `twitter:title`,
+  `og:image`/`twitter:image` = favicon), configuráveis via `OG_TITLE` e
+  `OG_SITE_NAME`.
 - Conteúdo em **inglês (padrão)** e **pt-BR**, via `Accept-Language` ou
   `?lang=pt`/`?lang=en`.
 - CSS servido por Workers Static Assets (`public/styles.css`).
@@ -82,10 +85,20 @@ SITE_TITLE_PT = "Portal de Downloads" # pt-BR
 BUCKET_NAME = "Example"              # fallback
 BUCKET_NAME_EN = "Example"           # inglês (padrão)
 BUCKET_NAME_PT = "Exemplo"           # pt-BR
+
+# Metadados sociais (Open Graph/Twitter)
+OG_TITLE = "R2 Download Portal"      # fallback; padrão = nome da página
+OG_TITLE_EN = "R2 Download Portal"   # inglês (padrão)
+OG_TITLE_PT = "Portal de Downloads"  # pt-BR
+
+OG_SITE_NAME = "R2 Download Portal"  # fallback; padrão = SITE_TITLE
+OG_SITE_NAME_EN = "R2 Download Portal"
+OG_SITE_NAME_PT = "Portal de Downloads"
 ```
 
 Os valores `*_EN`/`*_PT` são usados conforme o idioma resolvido; se ausentes,
-caem para `SITE_TITLE`/`BUCKET_NAME` e, por fim, para o padrão em inglês.
+caem para `SITE_TITLE`/`BUCKET_NAME`/`OG_TITLE`/`OG_SITE_NAME` e, por fim, para
+os padrões (inglês, nome da página e título do site).
 
 ### Secrets
 
@@ -156,7 +169,8 @@ bucket via `wrangler.toml`:
 1. Clone o repositório.
 2. Altere `name` (nome do Worker) e `bucket_name` (bucket R2) em
    `wrangler.toml`.
-3. Ajuste `[vars]` (`SITE_TITLE`, `BUCKET_NAME`).
+3. Ajuste `[vars]` (`SITE_TITLE`, `BUCKET_NAME`, `OG_TITLE`, `OG_SITE_NAME` e
+   variantes `_EN`/`_PT`).
 4. Configure os secrets necessários com `wrangler secret put`.
 5. Rode `pnpm install` e `pnpm deploy`.
 
