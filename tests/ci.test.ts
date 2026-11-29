@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const gitlabCi = readFileSync(
@@ -6,6 +6,7 @@ const gitlabCi = readFileSync(
   "utf8",
 );
 const mise = readFileSync(new URL("../.mise.toml", import.meta.url), "utf8");
+const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 
 const testCommands = [
   "pnpm typecheck",
@@ -38,5 +39,27 @@ describe("CI configuration", () => {
     expect(mise).toContain(
       "mise run ci:test && mise run sast && mise run secret-detection",
     );
+  });
+});
+
+describe("mise Wrangler tasks", () => {
+  it("uses plain Wrangler commands", () => {
+    expect(mise).toContain('run = "wrangler dev"');
+    expect(mise).toContain('run = "wrangler dev --remote"');
+    expect(mise).toContain('run = "wrangler deploy"');
+  });
+
+  it("does not use the wrapper script", () => {
+    expect(mise).not.toContain("scripts/mise-wrangler.sh");
+    expect(
+      existsSync(new URL("../scripts/mise-wrangler.sh", import.meta.url)),
+    ).toBe(false);
+  });
+
+  it("does not document a required -c/--config flag", () => {
+    expect(readme).not.toContain("missing required -c/--config");
+    expect(readme).not.toContain("**exigem**");
+    expect(readme).toContain("mise run deploy");
+    expect(readme).toContain("pnpm run deploy");
   });
 });

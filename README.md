@@ -33,7 +33,7 @@ implementado como Cloudflare Worker com binding nativo de R2.
 ## Setup
 
 ```bash
-mise install       # instala node e pnpm definidos em .mise.toml
+mise install       # instala as ferramentas definidas em .mise.toml
 pnpm install
 cp wrangler.toml.example wrangler.toml  # config local (ignorada pelo git)
 ```
@@ -55,20 +55,11 @@ mise run secret-detection # betterleaks
 mise run deploy
 ```
 
-As tarefas de `dev`, `dev:remote` e `deploy` **exigem** o argumento `-c`
-(ou `--config`) com o arquivo de configuração do Wrangler:
+As tarefas usam o `wrangler.toml` da raiz por padrão. Para usar outro arquivo,
+passe `-c`/`--config` normalmente; os argumentos são repassados ao Wrangler:
 
 ```bash
-mise run dev -c test.wrangler.toml
-mise run dev:remote -c test.wrangler.toml
-mise run deploy -c test.wrangler.toml
-```
-
-Sem `-c`, a tarefa falha com `missing required -c/--config <file>`.
-Outros argumentos continuam sendo repassados ao Wrangler, por exemplo:
-
-```bash
-mise run deploy -c test.wrangler.toml --dry-run
+mise run deploy -c outro.wrangler.toml --dry-run
 ```
 
 ## Configuração
@@ -188,11 +179,13 @@ As ferramentas `opengrep` e `betterleaks` são provisionadas pelo `mise install`
 Com o `wrangler.toml` local criado:
 
 ```bash
-mise run deploy -c wrangler.toml
+mise run deploy
+# ou
+pnpm run deploy
 ```
 
-Também é possível usar `pnpm deploy` diretamente, desde que `wrangler.toml`
-exista na raiz.
+`wrangler.toml` é o arquivo padrão do Wrangler; para usar outro, passe
+`-c`/`--config` (veja acima).
 
 ## Replicar para outro bucket / implantação
 
@@ -200,32 +193,41 @@ Como o projeto usa binding nativo de R2, cada implantação aponta para um
 bucket via `wrangler.toml`:
 
 1. Clone o repositório.
-2. Altere `name` (nome do Worker) e `bucket_name` (bucket R2) em
+2. Copie o template: `cp wrangler.toml.example wrangler.toml`.
+3. Altere `name` (nome do Worker) e `bucket_name` (bucket R2) em
    `wrangler.toml`.
-3. Ajuste `[vars]` (`SITE_TITLE`, `BUCKET_NAME`, `OG_TITLE`, `OG_SITE_NAME` e
-   variantes `_EN`/`_PT`).
-4. Configure os secrets necessários com `wrangler secret put`.
-5. Rode `pnpm install` e `pnpm deploy`.
+4. Ajuste `[vars]` (`DEFAULT_LANGUAGE`, `SITE_TITLE`, `BUCKET_NAME`,
+   `OG_TITLE`, `OG_SITE_NAME` e variantes `KEY_<LOCALE>`).
+5. Configure os secrets necessários com `wrangler secret put`.
+6. Rode `pnpm install` e `pnpm run deploy`.
 
 ## Estrutura
 
 ```
 .
-├── .mise.toml          # ferramentas do projeto (node, pnpm)
-├── AGENTS.md           # regras do projeto (testes obrigatórios)
-├── LICENSE             # MIT
+├── .gitlab-ci.yml       # pipeline (test + SAST + secrets)
+├── .mise.toml           # ferramentas e tarefas do projeto
+├── AGENTS.md            # regras do projeto (testes obrigatórios)
+├── LICENSE              # MIT
+├── README.md
+├── eslint.config.js
+├── package.json
+├── pnpm-lock.yaml
 ├── public/
-│   ├── favicon.ico     # ícone do site
-│   └── styles.css      # Workers Static Assets
+│   ├── favicon.ico
+│   └── styles.css
 ├── src/
-│   ├── index.ts        # handler do Worker
-│   ├── i18n.ts         # traduções (en, pt-BR)
-│   ├── lib.ts          # normalização, ordenação, breadcrumb
-│   └── render.ts       # HTML das páginas
+│   ├── i18n.ts
+│   ├── index.ts
+│   ├── lib.ts
+│   └── render.ts
 ├── tests/
+│   ├── assets.test.ts
+│   ├── ci.test.ts
+│   ├── i18n.test.ts
+│   ├── index.test.ts
 │   └── lib.test.ts
-├── wrangler.toml
-└── package.json
+└── wrangler.toml.example  # template; wrangler.toml é local/ignorado
 ```
 
 ## Licença

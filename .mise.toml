@@ -11,11 +11,11 @@ run = "pnpm install"
 
 [tasks.dev]
 description = "Start the local Worker server (R2 emulated locally)"
-run = "bash scripts/mise-wrangler.sh dev"
+run = "wrangler dev"
 
 [tasks."dev:remote"]
 description = "Start the Worker server against the remote R2 bucket"
-run = "bash scripts/mise-wrangler.sh dev:remote"
+run = "wrangler dev --remote"
 
 [tasks.lint]
 description = "Run ESLint"
@@ -55,4 +55,4 @@ run = "mise run ci:test && mise run sast && mise run secret-detection"
 
 [tasks.deploy]
 description = "Deploy the Worker"
-run = "bash scripts/mise-wrangler.sh deploy"
+run = "wrangler deploy"
