@@ -8,5 +8,4 @@ coverage/
 !.env.example
 wrangler.toml
 *.wrangler.toml
-*.wrangler.toml
 .pnpm-store
